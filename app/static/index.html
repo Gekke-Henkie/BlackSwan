@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Action Tracker</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Action Tracker</h1>
+  <nav id="tabs">
+    <button data-view="inbox" class="active">Inbox</button>
+    <button data-view="today">Today</button>
+    <button data-view="goals">Goals</button>
+    <button data-view="calendar">Calendar</button>
+    <button data-view="lists">Lists</button>
+    <button data-view="notes">Notes</button>
+  </nav>
+  <span id="ai-status" class="pill"></span>
+</header>
+
+<main>
+  <section id="view-inbox" class="view active">
+    <div id="chat"></div>
+  </section>
+  <section id="view-today" class="view"></section>
+  <section id="view-goals" class="view"></section>
+  <section id="view-calendar" class="view"></section>
+  <section id="view-lists" class="view"></section>
+  <section id="view-notes" class="view"></section>
+</main>
+
+<form id="capture">
+  <textarea id="capture-text" rows="1" placeholder="Send a task, thought, appointment, goal or shopping item… (Enter to send)"></textarea>
+  <button type="submit">Send</button>
+</form>
+
+<dialog id="editor">
+  <form method="dialog" id="edit-form">
+    <h2>Edit item</h2>
+    <label>Kind <select name="kind">
+      <option>goal</option><option>project</option><option>task</option>
+      <option>event</option><option>note</option><option value="list_item">list item</option>
+    </select></label>
+    <label>Title <input name="title" required></label>
+    <label>Details <textarea name="body" rows="4"></textarea></label>
+    <div class="row">
+      <label>Due <input name="due" type="date"></label>
+      <label>Priority <select name="priority"><option value="">–</option><option value="1">1 high</option><option value="2">2</option><option value="3">3 low</option></select></label>
+    </div>
+    <div class="row">
+      <label>Start <input name="start" type="datetime-local"></label>
+      <label>End <input name="end" type="datetime-local"></label>
+    </div>
+    <div class="row">
+      <label>Horizon <input name="horizon" placeholder="2027, 2027-Q1, 2027-03"></label>
+      <label>List <input name="list_name" placeholder="shopping"></label>
+    </div>
+    <div class="row">
+      <label>Parent <select name="parent_id"></select></label>
+      <label>Repeats <select name="recurrence"><option value="">never</option><option>daily</option><option>weekly</option><option>monthly</option><option>yearly</option></select></label>
+    </div>
+    <label>Tags <input name="tags" placeholder="work,health"></label>
+    <div class="actions">
+      <button type="button" id="edit-delete" class="danger">Delete</button>
+      <span class="spacer"></span>
+      <button value="cancel" formnovalidate>Cancel</button>
+      <button value="save" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
