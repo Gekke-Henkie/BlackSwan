@@ -1,0 +1,15 @@
+# Kopieer naar /etc/systemd/system/gezellig.service en pas User/WorkingDirectory aan.
+[Unit]
+Description=Gezellig thuisbediening
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/BlackSwan
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

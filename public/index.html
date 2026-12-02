@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gezellig</title>
+  <meta name="theme-color" content="#1b1410">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gezellig">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1 id="title">Gezellig</h1>
+      <p id="subtitle">&nbsp;</p>
+    </header>
+
+    <button id="main" class="main" aria-pressed="false" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
+      <span id="mainLabel">Even laden…</span>
+    </button>
+
+    <section id="devices" class="devices" aria-label="Los bedienen"></section>
+
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+    <p id="demo" class="demo" hidden>Demo-modus: er wordt niets echt aan- of uitgezet.</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "port": 8080,
+  "title": "Gezellig",
+
+  "sonos": {
+    "enabled": true,
+    "host": "192.168.1.50",
+    "favorite": "Avondjazz",
+    "volume": 20
+  },
+
+  "hue": {
+    "enabled": true,
+    "bridge": "192.168.1.40",
+    "username": "PLAK-HIER-DE-HUE-SLEUTEL",
+    "groups": ["Woonkamer"],
+    "scene": "Gedimd"
+  },
+
+  "fireplace": {
+    "enabled": true,
+    "type": "http",
+    "on":  { "url": "http://192.168.1.60/relay/0?turn=on",  "method": "GET" },
+    "off": { "url": "http://192.168.1.60/relay/0?turn=off", "method": "GET" }
+  }
+}
