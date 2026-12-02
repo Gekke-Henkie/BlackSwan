@@ -1,27 +1,22 @@
 {
   "port": 8080,
   "title": "Gezellig",
-
   "sonos": {
     "enabled": true,
     "host": "192.168.178.50",
     "favorite": "Avondjazz",
     "volume": 20
   },
-
   "hue": {
     "enabled": true,
     "bridge": "192.168.178.179",
     "username": "PLAK-HIER-DE-HUE-SLEUTEL",
-    "groups": ["Woonkamer"],
+    "groups": [
+      "Woonkamer"
+    ],
     "scene": "Gedimd"
   },
-
   "fireplace": {
-    "enabled": true,
-    "type": "mertik",
-    "host": "192.168.178.60",
-    "flameHeight": 8,
-    "offMode": "off"
+    "enabled": false
   }
 }

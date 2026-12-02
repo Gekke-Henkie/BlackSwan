@@ -1,43 +1,57 @@
-# Gezellig 🔥🎵💡
+# Gezellig 🎵💡
 
-Een simpele web-app voor het hele gezin: **één grote knop** zet de muziek (Spotify via Sonos), de open haard en de Hue-verlichting aan, en met nog een tik gaat alles weer uit. Daaronder staan drie kleine knoppen om elk apparaat los te bedienen.
+Een simpele web-app voor het hele gezin: **één grote knop** zet de muziek (Spotify via Sonos) en de Hue-verlichting aan, en met nog een tik gaat alles weer uit. Daaronder staan losse knoppen voor muziek en lampen.
 
 - Werkt op elke telefoon, tablet of computer in huis, zonder app-store en zonder inloggen.
 - Kan als icoon op het beginscherm (Safari: *Deel → Zet op beginscherm*, Chrome: *⋮ → Toevoegen aan startscherm*).
-- Geen externe pakketten: alleen Node.js 18 of nieuwer is nodig.
+- Alles stel je in via de app zelf (⚙︎ *Instellingen*): speaker, playlist, volume, Hue-ruimtes en sfeer.
 
 ## Hoe het werkt
 
-Sonos en Hue zijn alleen binnen het thuisnetwerk te bedienen. Daarom draait er een klein servertje **thuis** (Raspberry Pi, NAS, oude laptop of een computer die altijd aan staat). Iedereen op de wifi opent daarna `http://<ip-van-dat-apparaat>:8080`.
+De app draait op de **NAS** (of een Raspberry Pi) en praat rechtstreeks met Sonos en Hue binnen het thuisnetwerk. Er zijn geen accounts of cloud nodig. Iedereen op de wifi opent `http://<ip-van-de-nas>:8080`.
 
-| Onderdeel | Hoe |
-|---|---|
-| **Muziek** | Speelt een **Sonos-favoriet** af. Zet je Spotify-playlist in de Sonos-app bij *Mijn Sonos / favorieten*; daarna kan de app hem starten. Volume wordt eerst op een vaste stand gezet. |
-| **Lampen** | Hue Bridge (lokaal). Kies één of meer ruimtes/zones en eventueel een scène, bijvoorbeeld *Gedimd*. |
-| **Open haard** | **Mertik Maxitrol wifi-module** (Element4, Faber, DRU, …) rechtstreeks, of via een URL (Shelly, webhook) of Home Assistant. |
+Muziek speelt een **Sonos-favoriet** af. Zet je Spotify-playlist daarom eerst in de Sonos-app bij de favorieten (*… → Toevoegen aan Mijn Sonos*).
 
-## Installeren
+## Installeren op de NAS (Docker)
 
+### Synology (Container Manager)
+1. Download deze repository als ZIP (GitHub: *Code → Download ZIP*) en pak hem uit in een gedeelde map, bijvoorbeeld `docker/gezellig`.
+2. Open **Container Manager → Project → Maken**.
+3. Kies als pad `docker/gezellig`. Hij vindt dan zelf `docker-compose.yml`. Geef het project de naam `gezellig` en klik op *Volgende* en *Gereed*. De eerste keer bouwt hij de app, dat duurt een minuutje.
+4. Open `http://<ip-van-de-nas>:8080` en tik op **⚙︎ Instellingen**.
+
+### QNAP (Container Station) / andere NAS
+*Applications → Create*, plak de inhoud van `docker-compose.yml` en zet de bestanden in dezelfde map. Op de commandoregel: `docker compose up -d`.
+
+De instellingen worden bewaard in de map `data/` naast `docker-compose.yml`. Is poort 8080 op de NAS al bezet, pas dan `PORT` aan in `docker-compose.yml`.
+
+### Bijwerken
+Zet de nieuwe bestanden in dezelfde map (de map `data/` blijft staan) en kies in Container Manager bij het project *Actie → Bouwen*.
+
+## Eerste keer instellen
+1. **Muziek:** kies de speaker (de app zoekt ze zelf) en de playlist. Stel ook het volume in.
+2. **Lampen:** het IP-adres van de Hue Bridge wordt meestal vanzelf ingevuld. Loop naar de bridge, druk op de ronde knop en tik binnen 30 seconden op **Koppelen**. Kies daarna de ruimtes en eventueel een sfeer, bijvoorbeeld *Gedimd*.
+3. **Opslaan**, en klaar.
+
+Geef de NAS, de Sonos-speaker en de Hue Bridge in de router (UniFi: *Fixed IP Address*) een **vast IP-adres**.
+
+## Alternatief: Raspberry Pi of andere computer
+Je hebt Node.js 18 of nieuwer nodig (Raspberry Pi 2 of nieuwer). Daarna:
 ```bash
-git clone <deze repo> && cd BlackSwan
-npm run setup     # zoekt Sonos en Hue, koppelt Hue (knop op de bridge indrukken), vraagt naar de open haard
-npm start         # → http://<ip>:8080
+npm start            # → http://<ip>:8080, verder instellen via ⚙︎ Instellingen
 ```
+Automatisch starten: zie `deploy/gezellig.service`. `npm run demo` laat de app zien zonder iets te schakelen.
 
-Eerst even kijken zonder iets te schakelen? `npm run demo`.
+## Goed om te weten
 
-Je kunt `config.json` ook met de hand maken; zie `config.example.json`.
+- **Sonos-groepen:** kies in de setup de speaker die de groep *leidt* (meestal die in de woonkamer). Als die speaker in een groep zit met een andere leider, weigert Sonos het commando.
+- **Veiligheid:** de app heeft geen wachtwoord en is bedoeld voor het thuisnetwerk. Zet poort 8080 **niet** open in je router. Wil je hem onderweg gebruiken, gebruik dan bijvoorbeeld Tailscale of de VPN van je router.
+- `config.json` bevat de Hue-sleutel en staat daarom in `.gitignore`.
 
-### Automatisch starten (Raspberry Pi / Linux)
+## Extra: open haard (optioneel)
 
-```bash
-sudo cp deploy/gezellig.service /etc/systemd/system/   # pas User en WorkingDirectory aan
-sudo systemctl enable --now gezellig
-```
+De app kan ook een open haard bedienen. Dat stel je in via `npm run setup` of in `data/config.json`.
 
-Geef het apparaat in je router een **vast IP-adres**, dan blijft de link op ieders telefoon werken.
-
-## Open haard: voorbeelden
 
 **Mertik Maxitrol wifi-module** (bijvoorbeeld Element4): de app praat rechtstreeks met de module in de haard via poort 2000. Er is geen cloud en geen Home Assistant nodig.
 ```json
@@ -77,8 +91,3 @@ Het protocol komt uit de community-integratie [jkfran/mertik-fireplace-wifi-ha](
 
 Bij de URL- en Home Assistant-varianten: de meeste open haarden kunnen niet doorgeven of ze aan staan, dus de app onthoudt wat hij zelf het laatst heeft gedaan. Zet iemand de haard met de afstandsbediening aan, dan staat het knopje nog op *Uit*.
 
-## Goed om te weten
-
-- **Sonos-groepen:** kies in de setup de speaker die de groep *leidt* (meestal die in de woonkamer). Als die speaker in een groep zit met een andere leider, weigert Sonos het commando.
-- **Veiligheid:** de app heeft geen wachtwoord en is bedoeld voor het thuisnetwerk. Zet poort 8080 **niet** open in je router. Wil je hem onderweg gebruiken, gebruik dan bijvoorbeeld Tailscale of de VPN van je router.
-- `config.json` bevat de Hue-sleutel en eventueel het Home Assistant-token en staat daarom in `.gitignore`.

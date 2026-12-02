@@ -1,0 +1,12 @@
+# Voor Synology Container Manager (Project), QNAP Container Station of `docker compose up -d`.
+services:
+  gezellig:
+    build: .
+    container_name: gezellig
+    # Host-netwerk is nodig zodat de app Sonos en Hue in het thuisnetwerk kan vinden.
+    network_mode: host
+    environment:
+      - PORT=8080   # pas aan als poort 8080 op de NAS al in gebruik is
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

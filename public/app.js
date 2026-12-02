@@ -6,7 +6,7 @@ const ICONS = {
 
 const $ = (id) => document.getElementById(id);
 const mainBtn = $('main');
-const OFFLINE = 'Kan de thuisserver niet bereiken. Zit je op de wifi van thuis?';
+const OFFLINE = 'Geen verbinding met de app. Zit je op de wifi van thuis?';
 let state = null;
 let busy = false;
 
@@ -20,6 +20,13 @@ function render() {
   document.title = state.title;
   $('title').textContent = state.title;
   $('demo').hidden = !state.demo;
+  $('settingsLink').hidden = !state.settings;
+  if (!state.devices.length) {
+    $('mainLabel').textContent = 'Nog niet ingesteld';
+    $('subtitle').textContent = 'Tik op Instellingen hieronder';
+    mainBtn.disabled = true;
+    return;
+  }
 
   const anyOn = state.devices.some((d) => d.on);
   // Big button shows "on" as soon as anything is on, so one tap always turns everything off.
@@ -31,6 +38,8 @@ function render() {
   mainBtn.classList.toggle('busy', busy);
 
   const wrap = $('devices');
+  wrap.hidden = state.devices.length < 2;
+  wrap.querySelectorAll('.dev').forEach((el) => { if (!state.devices.some((d) => d.id === el.dataset.id)) el.remove(); });
   for (const d of state.devices) {
     let el = wrap.querySelector(`[data-id="${d.id}"]`);
     if (!el) {

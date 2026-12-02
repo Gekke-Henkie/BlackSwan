@@ -86,3 +86,37 @@ button:focus-visible { outline: 3px solid var(--warm-2); outline-offset: 4px; }
 .demo { margin: 0; color: var(--muted); font-size: .8rem; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---- Settings page & footer link ---- */
+.footer-link { color: var(--muted); font-size: .9rem; text-decoration: none; padding: 8px; }
+.settings { gap: 16px; align-items: stretch; }
+.bar { display: flex; align-items: center; gap: 8px; }
+.bar h1 { margin: 0; font-size: 1.4rem; }
+.back { color: var(--text); text-decoration: none; font-size: 2rem; line-height: 1; padding: 0 12px 4px 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.card h2 { margin: 0; font-size: 1.05rem; }
+.card > div[id$="Body"] { display: flex; flex-direction: column; gap: 14px; }
+.row { display: flex; justify-content: space-between; align-items: center; }
+.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .95rem; border: 0; padding: 0; margin: 0; }
+.field legend { padding: 0; margin-bottom: 6px; }
+.field small, .hint { font-weight: 400; color: var(--muted); font-size: .85rem; margin: 0; }
+input:not([type]), input[inputmode], select {
+  font: inherit; font-weight: 400; color: var(--text); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%;
+}
+input[type=range] { width: 100%; accent-color: var(--warm); }
+.checks { display: flex; flex-direction: column; gap: 8px; font-weight: 400; }
+.checks label { display: flex; gap: 10px; align-items: center; }
+.checks input { width: 20px; height: 20px; accent-color: var(--warm); }
+.btn { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; font-weight: 600; }
+.btn.primary { background: var(--warm); border-color: var(--warm); color: #fff; padding: 14px; }
+.ok { color: #2e7d32; margin: 0; font-weight: 600; }
+@media (prefers-color-scheme: dark) { .ok { color: #81c784; } }
+.switch { position: relative; width: 50px; height: 30px; flex: none; }
+.switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.switch span { position: absolute; inset: 0; background: var(--off); border-radius: 30px; transition: background .2s; cursor: pointer; }
+.switch span::before { content: ""; position: absolute; width: 24px; height: 24px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform .2s; }
+.switch input:checked + span { background: var(--warm); }
+.switch input:checked + span::before { transform: translateX(20px); }
+.switch input:focus-visible + span { outline: 3px solid var(--warm-2); outline-offset: 2px; }
+[hidden] { display: none !important; }

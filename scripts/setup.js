@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Interactive setup: finds Sonos speakers and the Hue bridge on the network,
 // pairs with Hue, and writes config.json.
-const dgram = require('dgram');
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline/promises');
@@ -9,6 +8,7 @@ const sonos = require('../lib/sonos');
 const hue = require('../lib/hue');
 const mertik = require('../lib/mertik');
 const os = require('os');
+const { ssdp, hueBridge: findHueBridge } = require('../lib/discover');
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 const ask = async (q, def) => {
@@ -20,21 +20,6 @@ const choose = async (q, items, fmt = String) => {
   const n = parseInt(await ask(q, '1'), 10);
   return items[Math.max(0, Math.min(items.length - 1, (n || 1) - 1))];
 };
-
-function ssdp(st, ms = 3000) {
-  return new Promise((resolve) => {
-    const found = new Map();
-    const sock = dgram.createSocket('udp4');
-    const msg = Buffer.from(`M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: "ssdp:discover"\r\nMX: 2\r\nST: ${st}\r\n\r\n`);
-    sock.on('message', (buf, rinfo) => found.set(rinfo.address, buf.toString()));
-    sock.on('error', () => resolve([]));
-    sock.bind(() => {
-      sock.send(msg, 1900, '239.255.255.250');
-      setTimeout(() => sock.send(msg, 1900, '239.255.255.250'), 500);
-    });
-    setTimeout(() => { sock.close(); resolve([...found.entries()]); }, ms);
-  });
-}
 
 async function setupSonos(prev = {}) {
   console.log('\n🎵  Sonos zoeken…');
@@ -62,18 +47,6 @@ async function setupSonos(prev = {}) {
   }
   const volume = parseInt(await ask('Volume bij aanzetten (0-100)', String(prev.volume ?? 20)), 10);
   return { enabled: true, host, favorite, volume: Number.isFinite(volume) ? volume : 20 };
-}
-
-async function findHueBridge() {
-  const hits = await ssdp('ssdp:all', 3000);
-  const viaSsdp = hits.find(([, txt]) => /IpBridge|hue-bridgeid/i.test(txt));
-  if (viaSsdp) return viaSsdp[0];
-  try {
-    const r = await fetch('https://discovery.meethue.com/', { signal: AbortSignal.timeout(5000) });
-    const list = await r.json();
-    if (list[0]) return list[0].internalipaddress;
-  } catch {}
-  return '';
 }
 
 async function setupHue(prev = {}) {
@@ -116,7 +89,7 @@ async function setupFireplace(prev = {}) {
   console.log('  2. Via een URL (Shelly-relais, Homey/IFTTT-webhook, …)');
   console.log('  3. Via Home Assistant');
   console.log('  4. Geen open haard bedienen');
-  const t = await ask('Hoe wordt de open haard aangestuurd?', { http: '2', homeassistant: '3' }[prev.type] || '1');
+  const t = await ask('Hoe wordt de open haard aangestuurd?', { mertik: '1', http: '2', homeassistant: '3' }[prev.type] || '4');
   if (t === '4') return { enabled: false };
   if (t === '1') {
     let found = [];

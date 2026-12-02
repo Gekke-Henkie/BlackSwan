@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Instellingen</title>
+  <meta name="theme-color" content="#1b1410">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="settings">
+    <header class="bar">
+      <a href="/" class="back" aria-label="Terug">‹</a>
+      <h1>Instellingen</h1>
+    </header>
+
+    <section class="card">
+      <label class="field">Naam bovenaan de app
+        <input id="title" maxlength="40" placeholder="Gezellig">
+      </label>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h2>🎵 Muziek (Sonos)</h2>
+        <label class="switch"><input type="checkbox" id="sonosOn"><span></span></label>
+      </div>
+      <div id="sonosBody">
+        <label class="field">Speaker
+          <select id="speaker"><option value="">Zoeken…</option></select>
+        </label>
+        <label class="field">Wat moet er spelen?
+          <select id="favorite"></select>
+          <small>Dit zijn je Sonos-favorieten. Zet je Spotify-playlist in de Sonos-app eerst bij favorieten (…-menu → <em>Toevoegen aan Mijn Sonos</em>).</small>
+        </label>
+        <label class="field">Volume bij aanzetten: <b id="volVal">20</b>
+          <input type="range" id="volume" min="0" max="60" value="20">
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h2>💡 Lampen (Hue)</h2>
+        <label class="switch"><input type="checkbox" id="hueOn"><span></span></label>
+      </div>
+      <div id="hueBody">
+        <label class="field">IP-adres Hue Bridge
+          <input id="bridge" inputmode="decimal" placeholder="192.168.178.179">
+        </label>
+        <div id="pairBox">
+          <p class="hint">Druk op de grote ronde knop op de Hue Bridge en tik dan binnen 30 seconden op <b>Koppelen</b>.</p>
+          <button class="btn" id="pair" type="button">Koppelen</button>
+        </div>
+        <p id="paired" class="ok" hidden>✓ Gekoppeld met Hue</p>
+        <fieldset id="roomsBox" class="field" hidden>
+          <legend>Welke ruimtes?</legend>
+          <div id="rooms" class="checks"></div>
+        </fieldset>
+        <label class="field" id="sceneBox" hidden>Sfeer (scène)
+          <select id="scene"></select>
+        </label>
+      </div>
+    </section>
+
+    <p id="msg" class="message" role="status" aria-live="polite"></p>
+    <button class="btn primary" id="save" type="button">Opslaan</button>
+  </main>
+  <script src="instellingen.js"></script>
+</body>
+</html>
