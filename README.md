@@ -14,7 +14,7 @@ Sonos en Hue zijn alleen binnen het thuisnetwerk te bedienen. Daarom draait er e
 |---|---|
 | **Muziek** | Speelt een **Sonos-favoriet** af. Zet je Spotify-playlist in de Sonos-app bij *Mijn Sonos / favorieten*; daarna kan de app hem starten. Volume wordt eerst op een vaste stand gezet. |
 | **Lampen** | Hue Bridge (lokaal). Kies één of meer ruimtes/zones en eventueel een scène, bijvoorbeeld *Gedimd*. |
-| **Open haard** | Via een URL (Shelly-relais, Homey/IFTTT-webhook, wifi-module van de haard) of via Home Assistant. |
+| **Open haard** | **Mertik Maxitrol wifi-module** (Element4, Faber, DRU, …) rechtstreeks, of via een URL (Shelly, webhook) of Home Assistant. |
 
 ## Installeren
 
@@ -39,6 +39,20 @@ Geef het apparaat in je router een **vast IP-adres**, dan blijft de link op iede
 
 ## Open haard: voorbeelden
 
+**Mertik Maxitrol wifi-module** (bijvoorbeeld Element4): de app praat rechtstreeks met de module in de haard via poort 2000. Er is geen cloud en geen Home Assistant nodig.
+```json
+"fireplace": { "type": "mertik",
+  "host": "192.168.178.60",
+  "flameHeight": 8,
+  "offMode": "off" }
+```
+- `flameHeight` (1–12, optioneel): vlamhoogte. Die wordt ongeveer een minuut na het aansteken ingesteld.
+- `offMode`: `"off"` zet alles uit, ook de waakvlam. `"standby"` laat de waakvlam branden, zodat de haard de volgende keer sneller aan is.
+- De app leest uit de module of de haard echt brandt, dus ook als iemand de afstandsbediening gebruikt.
+- `npm run setup` zoekt de module zelf in het netwerk. In de UniFi-app heet hij vaak iets als *Mertik*, *WiFi module* of *ESP*.
+
+Het protocol komt uit de community-integratie [jkfran/mertik-fireplace-wifi-ha](https://github.com/jkfran/mertik-fireplace-wifi-ha). Mertik ondersteunt dit niet officieel. Gebruik is op eigen risico; de veiligheid van de haard zelf blijft geregeld door de gasregelaar.
+
 **Shelly-relais** (Gen1):
 ```json
 "fireplace": { "type": "http",
@@ -61,7 +75,7 @@ Geef het apparaat in je router een **vast IP-adres**, dan blijft de link op iede
 "on": { "url": "https://…", "method": "POST", "headers": { "Content-Type": "application/json" }, "body": { "state": "on" } }
 ```
 
-De meeste open haarden kunnen niet doorgeven of ze aan staan, dus de app onthoudt wat hij zelf het laatst heeft gedaan. Zet iemand de haard met de afstandsbediening aan, dan staat het knopje nog op *Uit*.
+Bij de URL- en Home Assistant-varianten: de meeste open haarden kunnen niet doorgeven of ze aan staan, dus de app onthoudt wat hij zelf het laatst heeft gedaan. Zet iemand de haard met de afstandsbediening aan, dan staat het knopje nog op *Uit*.
 
 ## Goed om te weten
 

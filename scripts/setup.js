@@ -7,6 +7,8 @@ const path = require('path');
 const readline = require('readline/promises');
 const sonos = require('../lib/sonos');
 const hue = require('../lib/hue');
+const mertik = require('../lib/mertik');
+const os = require('os');
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 const ask = async (q, def) => {
@@ -110,12 +112,33 @@ async function setupHue(prev = {}) {
 
 async function setupFireplace(prev = {}) {
   console.log('\n🔥  Open haard');
-  console.log('  1. Via een URL (Shelly-relais, Homey/IFTTT-webhook, wifi-module, …)');
-  console.log('  2. Via Home Assistant');
-  console.log('  3. Geen open haard bedienen');
-  const t = await ask('Hoe wordt de open haard aangestuurd?', prev.type === 'homeassistant' ? '2' : '1');
-  if (t === '3') return { enabled: false };
-  if (t === '2') {
+  console.log('  1. Mertik Maxitrol wifi-module (Element4, Faber, DRU, …)');
+  console.log('  2. Via een URL (Shelly-relais, Homey/IFTTT-webhook, …)');
+  console.log('  3. Via Home Assistant');
+  console.log('  4. Geen open haard bedienen');
+  const t = await ask('Hoe wordt de open haard aangestuurd?', { http: '2', homeassistant: '3' }[prev.type] || '1');
+  if (t === '4') return { enabled: false };
+  if (t === '1') {
+    let found = [];
+    const lan = Object.values(os.networkInterfaces()).flat().find((i) => i && i.family === 'IPv4' && !i.internal);
+    if (lan) {
+      const prefix = lan.address.split('.').slice(0, 3).join('.');
+      console.log(`Mertik-module zoeken in ${prefix}.x …`);
+      found = await mertik.scan(prefix);
+    }
+    let host = prev.host || '';
+    if (found.length === 1) host = found[0];
+    if (found.length > 1) host = await choose('Meerdere kandidaten gevonden, welke?', found);
+    host = await ask('IP-adres van de Mertik-module', host);
+    try {
+      const st = await mertik.readStatus(host);
+      console.log(`✅  Open haard gevonden (nu: ${st.state}).`);
+    } catch (e) { console.log(`⚠️  ${e.message}. Controleer het IP-adres; je kunt het later in config.json aanpassen.`); }
+    const h = parseInt(await ask('Vlamhoogte na aansteken (1-12, leeg = niet aanpassen)', prev.flameHeight ? String(prev.flameHeight) : ''), 10);
+    const keepPilot = /^j/i.test(await ask('Bij "uit" de waakvlam laten branden? (j/n)', prev.offMode === 'standby' ? 'j' : 'n'));
+    return { enabled: true, type: 'mertik', host, ...(h >= 1 && h <= 12 ? { flameHeight: h } : {}), offMode: keepPilot ? 'standby' : 'off' };
+  }
+  if (t === '3') {
     return {
       enabled: true,
       type: 'homeassistant',

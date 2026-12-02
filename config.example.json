@@ -19,8 +19,9 @@
 
   "fireplace": {
     "enabled": true,
-    "type": "http",
-    "on":  { "url": "http://192.168.178.60/relay/0?turn=on",  "method": "GET" },
-    "off": { "url": "http://192.168.178.60/relay/0?turn=off", "method": "GET" }
+    "type": "mertik",
+    "host": "192.168.178.60",
+    "flameHeight": 8,
+    "offMode": "off"
   }
 }
